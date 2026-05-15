@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: enterprise-chatbot-api
+    env: docker
+    plan: free
+    autoDeploy: true
