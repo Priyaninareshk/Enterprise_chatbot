@@ -1,14 +1,11 @@
 import os
 
-from langchain_classic.chains import RetrievalQA
-from langchain_community.vectorstores import FAISS
-from langchain_community.embeddings import HuggingFaceEmbeddings
-from langchain_ollama import OllamaLLM
-
 from services.gemini_client import GeminiRAGChain
 
 
 def load_chatbot(role):
+    from langchain_community.embeddings import HuggingFaceEmbeddings
+
     model_name = "sentence-transformers/all-MiniLM-L6-v2"
     try:
         embeddings = HuggingFaceEmbeddings(
@@ -31,6 +28,8 @@ def load_chatbot(role):
         index = pc.Index(index_name)
         vectorstore = PineconeVectorStore(index=index, embedding=embeddings)
     else:
+        from langchain_community.vectorstores import FAISS
+
         vectorstore = FAISS.load_local(
             "vectorstore/faiss_index",
             embeddings,
@@ -51,6 +50,9 @@ def load_chatbot(role):
     if provider == "gemini":
         model_name = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
         return GeminiRAGChain(retriever=retriever, model=model_name)
+
+    from langchain_classic.chains import RetrievalQA
+    from langchain_ollama import OllamaLLM
 
     llm = OllamaLLM(model=os.getenv("OLLAMA_MODEL", "tinyllama"))
     return RetrievalQA.from_chain_type(

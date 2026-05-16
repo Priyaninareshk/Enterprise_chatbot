@@ -1,11 +1,10 @@
 import os
 import uuid
 
-from langchain_community.embeddings import HuggingFaceEmbeddings
-from langchain_community.vectorstores import FAISS
-
 
 def create_vector_store(chunks):
+    from langchain_community.embeddings import HuggingFaceEmbeddings
+
 
     # Add unique IDs to every chunk
     for chunk in chunks:
@@ -41,6 +40,8 @@ def create_vector_store(chunks):
         vectorstore = PineconeVectorStore(index=index, embedding=embeddings)
         vectorstore.add_documents(chunks)
         return vectorstore
+
+    from langchain_community.vectorstores import FAISS
 
     vectorstore = FAISS.from_documents(chunks, embeddings)
     vectorstore.save_local("vectorstore/faiss_index")
